@@ -244,6 +244,32 @@ fn a_firmware_without_a_user_profile_opens_before_its_first_instruction() {
     }
 }
 
+/// An SD card start runs the boot ROM on these bodies: they declare no card hand-off, and the
+/// catalog holds no boot ROM identity for them. The refusal comes before any firmware or boot ROM
+/// file is read, so naming a file does not lift it. `Board.from_inputs` takes the file instead.
+#[test]
+fn an_sd_card_start_without_a_boot_rom_identity_names_its_gap() {
+    let library = Library::without_directory().expect("bundled catalog");
+    for (body, firmware) in [
+        ("xh2s", "xh2s-730"),
+        ("xh2s", "xh2s-731"),
+        ("xm5", "xm5-130"),
+    ] {
+        let mut request = Request::new(body, FirmwareChoice::Named(firmware.into()));
+        plan(&library, &request).expect("the default start plans");
+        request.overlays = vec![format!("{firmware}-sd-card-start")];
+        let refused = plan(&library, &request).err().unwrap();
+        assert_eq!(refused.stage, Stage::BootRom);
+        assert_eq!(
+            refused.detail,
+            format!(
+                "firmware {firmware} starts from the boot ROM, and the catalog has no boot ROM \
+                 identity for it"
+            )
+        );
+    }
+}
+
 #[test]
 fn cards_are_accepted_by_the_slots_a_body_declares() {
     let library = Library::without_directory().expect("bundled catalog");
