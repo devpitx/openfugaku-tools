@@ -71,7 +71,13 @@
   "overlays": [],
   "preset": {
     "factory_options": {},
-    "firmware_profile_id": "xh2s-731"
+    "firmware_profile_id": "xh2s-731",
+    "settings": {
+      "requested": {
+        "language": "en",
+        "setup": "done"
+      }
+    }
   },
   "audio_signals": [
     {
